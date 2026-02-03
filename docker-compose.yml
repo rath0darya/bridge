@@ -1,0 +1,30 @@
+version: "3.9"
+
+services:
+  bot:
+    build:
+      context: ./bot
+    environment:
+      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN}"
+      TELEGRAM_ALLOWED_USER_IDS: "${TELEGRAM_ALLOWED_USER_IDS}"
+      AGENT_SHARED_SECRET: "${AGENT_SHARED_SECRET}"
+      WS_HOST: "0.0.0.0"
+      WS_PORT: "8765"
+      DATABASE_PATH: "/data/bot.sqlite3"
+    volumes:
+      - bot-data:/data
+    ports:
+      - "8765:8765"
+
+  agent:
+    build:
+      context: ./agent
+    depends_on:
+      - bot
+    environment:
+      SERVER_WS_URL: "ws://bot:8765"
+      DEVICE_ID: "device-1"
+      AGENT_SHARED_SECRET: "${AGENT_SHARED_SECRET}"
+
+volumes:
+  bot-data:
